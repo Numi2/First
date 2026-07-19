@@ -1,0 +1,45 @@
+name: Export Rust toolchain for zkFlock
+
+on:
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout pinned Flock
+        uses: actions/checkout@v4
+        with:
+          repository: succinctlabs/flock
+          ref: 85fc0e7cc002e7ca4dffdff805ba89976e9a5293
+          path: flock
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@1.90.0
+        with:
+          components: rustfmt,clippy
+      - name: Fetch locked dependencies
+        working-directory: flock
+        run: cargo fetch --locked
+      - name: Package toolchain and Cargo cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p portable-rust/cargo portable-rust/rustup
+          cp -a "$HOME/.cargo/registry" portable-rust/cargo/
+          if [ -d "$HOME/.cargo/git" ]; then cp -a "$HOME/.cargo/git" portable-rust/cargo/; fi
+          cp -a "$HOME/.rustup/toolchains/1.90.0-x86_64-unknown-linux-gnu" portable-rust/rustup/toolchain
+          tar --zstd -cf portable-rust-1.90.0.tar.zst portable-rust
+      - name: Upload portable Rust
+        uses: actions/upload-artifact@v4
+        with:
+          name: portable-rust-1.90.0
+          path: portable-rust-1.90.0.tar.zst
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
