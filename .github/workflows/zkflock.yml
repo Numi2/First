@@ -3,6 +3,8 @@ name: zkFlock B3
 on:
   push:
     branches: ["agent/zkflock-b3"]
+  pull_request:
+    branches: ["master"]
   workflow_dispatch:
 
 permissions:
