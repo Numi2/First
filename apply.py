@@ -17,3 +17,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Trigger recovery CI after workflow installation on the base branch.
