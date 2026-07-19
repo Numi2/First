@@ -1,0 +1,36 @@
+name: Export pinned Flock source
+
+on:
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout harness
+        uses: actions/checkout@v4
+        with:
+          path: harness
+      - name: Checkout pinned Flock
+        uses: actions/checkout@v4
+        with:
+          repository: succinctlabs/flock
+          ref: 85fc0e7cc002e7ca4dffdff805ba89976e9a5293
+          path: flock
+      - name: Remove Git metadata
+        run: rm -rf flock/.git
+      - name: Archive source
+        run: tar -C flock -czf flock-source.tar.gz .
+      - name: Upload source
+        uses: actions/upload-artifact@v4
+        with:
+          name: flock-source
+          path: flock-source.tar.gz
+          retention-days: 1
+          if-no-files-found: error
