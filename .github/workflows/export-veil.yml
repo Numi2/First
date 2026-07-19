@@ -1,0 +1,41 @@
+name: Export VEIL reference source
+
+on:
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pinned SP1
+        uses: actions/checkout@v4
+        with:
+          repository: succinctlabs/sp1
+          ref: a630089d9ff484ec6f2feade8d0afbb1447eed11
+          path: sp1
+          sparse-checkout: |
+            slop/crates/veil
+            slop/crates/algebra
+            slop/crates/dft
+            slop/crates/matrix
+            slop/crates/multilinear
+            slop/crates/tensor
+            slop/crates/merkle-tree
+            slop/crates/challenger
+            slop/crates/commit
+            slop/crates/alloc
+      - name: Archive reference source
+        run: tar -C sp1 -czf veil-reference.tar.gz slop/crates
+      - name: Upload reference source
+        uses: actions/upload-artifact@v4
+        with:
+          name: veil-reference-source
+          path: veil-reference.tar.gz
+          retention-days: 1
+          if-no-files-found: error
