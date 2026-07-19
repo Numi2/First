@@ -1,0 +1,43 @@
+name: zkFlock B3
+
+on:
+  push:
+    branches: ["agent/zkflock-b3"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout harness
+        uses: actions/checkout@v4
+        with:
+          path: harness
+      - name: Checkout pinned Flock
+        uses: actions/checkout@v4
+        with:
+          repository: succinctlabs/flock
+          ref: 85fc0e7cc002e7ca4dffdff805ba89976e9a5293
+          path: flock
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Apply zkFlock patch
+        run: python3 harness/apply.py flock
+      - name: Format check
+        working-directory: flock
+        run: cargo fmt --all -- --check
+      - name: Compile workspace
+        working-directory: flock
+        run: cargo check --workspace --all-targets
+      - name: Run focused zk tests
+        working-directory: flock
+        run: cargo test --workspace zk:: -- --nocapture
+      - name: Run full workspace tests
+        working-directory: flock
+        run: cargo test --workspace --all-targets
