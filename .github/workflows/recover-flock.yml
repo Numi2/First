@@ -1,0 +1,29 @@
+name: Recover pinned Flock source
+
+on:
+  pull_request:
+    branches: ["master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout pinned Flock
+        uses: actions/checkout@v4
+        with:
+          repository: succinctlabs/flock
+          ref: 85fc0e7cc002e7ca4dffdff805ba89976e9a5293
+          path: flock
+      - name: Package source
+        run: tar --exclude=.git -czf flock-pinned-source.tar.gz -C flock .
+      - name: Upload source
+        uses: actions/upload-artifact@v4
+        with:
+          name: flock-pinned-source
+          path: flock-pinned-source.tar.gz
+          if-no-files-found: error
+          retention-days: 1
